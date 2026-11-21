@@ -6,6 +6,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { runAchievementCheckForUser } from "./account.functions";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { DB_SCHEMA } from "@/integrations/supabase/schema";
 
 function makeSlug(): string {
   const alphabet = "abcdefghijkmnpqrstuvwxyz23456789";
@@ -156,7 +157,10 @@ export const getChampionTitle = createServerFn({ method: "GET" })
     const sb = createClient<Database>(
       process.env.SUPABASE_URL!,
       process.env.SUPABASE_PUBLISHABLE_KEY!,
-      { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
+      {
+        db: { schema: DB_SCHEMA },
+        auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+      },
     );
     const { data: row } = await sb
       .from("champion_titles")
@@ -360,7 +364,10 @@ export const getPublicChain = createServerFn({ method: "GET" })
     const sb = createClient<Database>(
       process.env.SUPABASE_URL!,
       process.env.SUPABASE_PUBLISHABLE_KEY!,
-      { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
+      {
+        db: { schema: DB_SCHEMA },
+        auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+      },
     );
     const { data: chain } = await sb
       .from("why_chains")

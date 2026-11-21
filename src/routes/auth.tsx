@@ -5,6 +5,7 @@ import { ArrowRight, Check, Eye, EyeOff, Mail, Lock, Loader2, User } from "lucid
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { IN_HUB } from "@/integrations/supabase/schema";
 import { lovable } from "@/integrations/lovable";
 import { CosmicBackground } from "@/components/CosmicBackground";
 import { signInWithUsername, signUpWithUsername } from "@/lib/username-auth.functions";
@@ -60,7 +61,6 @@ function AuthPage() {
   // Follow ?mode= when a link changes it while this page is open.
   useEffect(() => {
     if (search.mode) setMode(search.mode);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search.mode]);
   const signupBlocked = mode === "signup" && !ageOk;
   const [loading, setLoading] = useState(false);
@@ -105,6 +105,21 @@ function AuthPage() {
       rememberPendingBirthDate({ year: Number(birthYear), month: Number(birthMonth) });
     }
     try {
+      // Hosted against the OGSTREAMZ HUB: the hub's own Google/Apple sign-in,
+      // which returns to /auth/callback. On Lovable Cloud: Lovable's sign-in.
+      if (IN_HUB) {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider,
+          options: { redirectTo: `${window.location.origin}/auth/callback` },
+        });
+        if (error) {
+          setMessage({
+            type: "error",
+            text: `${provider === "apple" ? "Apple" : "Google"} sign-in failed. Please try again.`,
+          });
+        }
+        return;
+      }
       const result = await lovable.auth.signInWithOAuth(provider, {
         redirect_uri: `${window.location.origin}/auth/callback`,
       });
