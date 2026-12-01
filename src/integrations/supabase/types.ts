@@ -499,6 +499,33 @@ export type Database = {
           },
         ]
       }
+      first_discoveries: {
+        Row: {
+          created_at: string
+          fact_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          fact_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          fact_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "first_discoveries_fact_id_fkey"
+            columns: ["fact_id"]
+            isOneToOne: false
+            referencedRelation: "facts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       generated_questions: {
         Row: {
           answer: string | null
@@ -675,6 +702,33 @@ export type Database = {
           },
           {
             foreignKeyName: "quiz_answers_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_question_serves: {
+        Row: {
+          fact_id: string
+          served_at: string
+          session_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          fact_id: string
+          served_at?: string
+          session_id: string
+        }
+        Update: {
+          fact_id?: string
+          served_at?: string
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_question_serves_session_id_fkey"
             columns: ["session_id"]
             isOneToOne: false
             referencedRelation: "quiz_sessions"
@@ -1327,6 +1381,19 @@ export type Database = {
           id: string
           question: string
           source: string
+        }[]
+      }
+      claim_chain_layer_reward: {
+        Args: {
+          _daily_cap: number
+          _min_read_ms: number
+          _reward: string
+          _ttl_ms: number
+          _user: string
+        }
+        Returns: {
+          out_claimed_today: number
+          out_status: string
         }[]
       }
       claim_champion_title: {

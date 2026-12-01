@@ -43,6 +43,13 @@
       "when": 1791858529530,
       "tag": "0005_adult_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796121348598,
+      "tag": "0006_usernames_and_fair_play",
+      "breakpoints": true
     }
   ]
 }
