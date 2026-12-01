@@ -43,6 +43,11 @@ function providers(lovableKey?: string): Provider[] {
   ];
 }
 
+/** True when at least one AI provider has a key (Groq, OpenRouter, Pollinations or Lovable). */
+export function hasAiProvider(): boolean {
+  return providers().some((p) => !!p.key);
+}
+
 async function callOne(p: Provider, prompt: string): Promise<string> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 20000);

@@ -5,6 +5,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { rankFacts, searchTerms } from "./searchRank";
+import { DB_SCHEMA } from "@/integrations/supabase/schema";
 
 export type PublicFact = {
   id: string;
@@ -20,6 +21,7 @@ const COLS = "id, code, question, answer, fun_fact, category, created_at";
 
 function publicDb() {
   return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+    db: { schema: DB_SCHEMA },
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

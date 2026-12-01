@@ -2,10 +2,8 @@
 // Scoring is authoritative on the server; correct answers never leave the
 // server until an answer is submitted for that fact.
 import { createServerFn } from "@tanstack/react-start";
-import { generateText } from "ai";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
 import { applyPoints, awardXp } from "./account.functions";
 import { awardAmountForUser } from "./vipStatus";
 
@@ -142,7 +140,8 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-type AiClient = ReturnType<typeof createLovableAiGatewayProvider>;
+/** Writes text for a prompt with the shared AI cascade (Groq, OpenRouter, Pollinations, Lovable). */
+type AiClient = (prompt: string) => Promise<string>;
 
 /** Target word count for the correct answer + distractors, per difficulty.
  *  Every question is a "Why …?" so answers need enough room to read as a
@@ -269,11 +268,7 @@ async function generateDistractors(
       `- Do NOT paraphrase the correct answer inside the distractors.\n` +
       `- Keep it kind and age-friendly. No scary, gross, or adult content.\n` +
       `- Explanation: 1-2 friendly sentences, no more than 220 chars, explaining WHY the answer is right.`;
-    const { text } = await generateText({
-      model: ai("google/gemini-2.5-flash-lite"),
-      prompt,
-      maxRetries: 1,
-    });
+    const text = await ai(prompt);
     const cleaned = text
       .replace(/```json/gi, "")
       .replace(/```/g, "")
@@ -371,8 +366,10 @@ export const startQuiz = createServerFn({ method: "POST" })
     // Generate any missing (concurrently, capped).
     const missing = picked.filter((f) => !cacheMap.has(f.id));
     if (missing.length > 0) {
-      const apiKey = process.env.LOVABLE_API_KEY;
-      const ai = apiKey ? createLovableAiGatewayProvider(apiKey) : null;
+      const { generateWithCascade, hasAiProvider } = await import("@/lib/ai-cascade.server");
+      const ai: AiClient | null = hasAiProvider()
+        ? (prompt) => generateWithCascade(prompt, process.env.LOVABLE_API_KEY || undefined)
+        : null;
       const results = await Promise.all(
         missing.map(async (f) => {
           const factDifficulty = inferDifficulty((f.answer ?? "").length);

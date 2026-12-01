@@ -5,6 +5,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { DB_SCHEMA } from "@/integrations/supabase/schema";
 
 export const PLACEHOLDER_DOMAIN = "account.why.ogbot.co.uk";
 const usernameSchema = z
@@ -27,6 +28,7 @@ function freshClient() {
   const url = process.env.SUPABASE_URL!;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY!;
   return createClient(url, key, {
+    db: { schema: DB_SCHEMA },
     auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
     global: {
       fetch: (input, init) => {
@@ -88,7 +90,8 @@ export const signUpWithUsername = createServerFn({ method: "POST" })
       user_metadata: { display_name: data.username, username: data.username },
       // Only the server can write app_metadata, so the age can't be edited
       // later to unlock adults-only features (see src/lib/adultGate.ts).
-      app_metadata: { birth_year: data.birthYear, birth_month: data.birthMonth },
+      // `app` marks which hub app made the account (the hub's accounts are shared).
+      app_metadata: { birth_year: data.birthYear, birth_month: data.birthMonth, app: "why" },
     });
     if (error) {
       const msg = /already/i.test(error.message)

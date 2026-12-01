@@ -92,6 +92,7 @@ vi.mock("@supabase/supabase-js", () => ({
 // the normalizer must clean before saving.
 const generateTextMock = vi.fn();
 vi.mock("@/lib/ai-cascade.server", () => ({
+  hasAiProvider: () => true,
   generateWithCascade: async (...a: unknown[]) =>
     ((await generateTextMock(...a)) as { text: string }).text,
 }));
