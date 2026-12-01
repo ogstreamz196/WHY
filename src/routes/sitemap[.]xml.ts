@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CATEGORIES } from "@/lib/categories";
 import { SITE_URL, factPath } from "@/lib/site";
+import { DB_SCHEMA } from "@/integrations/supabase/schema";
 
 // sitemap.xml, built from the fact library so every fact page can be found.
 // Only public pages; private ones (settings, profile, 18+) are left out and
@@ -25,6 +26,7 @@ const esc = (s: string) =>
 async function factEntries(): Promise<string[]> {
   const { createClient } = await import("@supabase/supabase-js");
   const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+    db: { schema: DB_SCHEMA },
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const out: string[] = [];

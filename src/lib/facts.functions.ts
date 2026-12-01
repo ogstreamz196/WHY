@@ -4,9 +4,11 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { consumeAiQuota, consumeGuestAiQuota, optionalUserId } from "@/lib/aiQuota.server";
 import { asWhyQuestion } from "@/lib/whyQuestion";
+import { DB_SCHEMA } from "@/integrations/supabase/schema";
 
 function getSupabase() {
   return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+    db: { schema: DB_SCHEMA },
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
@@ -255,6 +257,12 @@ CONTENT RULES (non-negotiable):
 - No brand promotion, no personal opinions.
 - Concise. No filler.`;
 
+/** Any AI provider is set up (not only Lovable's), so hosting off Lovable keeps AI working. */
+async function aiAvailable(): Promise<boolean> {
+  const { hasAiProvider } = await import("@/lib/ai-cascade.server");
+  return hasAiProvider();
+}
+
 async function callJson<T>(apiKey: string, prompt: string): Promise<T | null> {
   const { generateWithCascade } = await import("@/lib/ai-cascade.server");
   let text: string;
@@ -348,8 +356,8 @@ export const generateAndStoreFact = createServerFn({ method: "POST" })
       return pickExistingFact(supabase, skip);
     }
 
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) throw new Error("Missing LOVABLE_API_KEY");
+    const apiKey = process.env.LOVABLE_API_KEY ?? "";
+    if (!(await aiAvailable())) throw new Error("No AI provider is configured");
     const admin = await getAdmin();
 
     const { data: recent } = await admin
@@ -476,7 +484,7 @@ async function pickExistingFact(supabase: PublicClient, skip: Set<string>): Prom
 export const searchOrGenerateFact = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ query: z.string().min(2).max(200) }).parse(input))
   .handler(async ({ data }): Promise<Fact | null> => {
-    const apiKey = process.env.LOVABLE_API_KEY;
+    const apiKey = process.env.LOVABLE_API_KEY ?? "";
     const supabase = getSupabase();
     const q = data.query
       .trim()
@@ -504,7 +512,7 @@ export const searchOrGenerateFact = createServerFn({ method: "POST" })
     }
 
     // 2. Ask AI to reformulate then generate + validate + store
-    if (!apiKey) return null;
+    if (!(await aiAvailable())) return null;
     const userId = await optionalUserId().catch(() => null);
     const allowed = userId ? await consumeAiQuota(userId, "search") : await consumeGuestAiQuota();
     if (!allowed) return null;
@@ -626,8 +634,8 @@ export const generateWhyLayer = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data }): Promise<WhyLayerResult> => {
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) return { ok: false, reason: "unavailable" };
+    const apiKey = process.env.LOVABLE_API_KEY ?? "";
+    if (!(await aiAvailable())) return { ok: false, reason: "unavailable" };
 
     const userId = await optionalUserId().catch(() => null);
     const allowed = userId
@@ -752,11 +760,11 @@ export const getDailyChallengeMCQ = createServerFn({ method: "GET" }).handler(
     const cached = mcqCache.get(cacheKey);
     if (cached) return cached;
 
-    const apiKey = process.env.LOVABLE_API_KEY;
+    const apiKey = process.env.LOVABLE_API_KEY ?? "";
     let correct = "";
     let distractors: string[] = [];
 
-    if (apiKey) {
+    if (await aiAvailable()) {
       const prompt = `${SAFETY_PROMPT}
 
 You are creating a multiple-choice question for kids based on this fact:

@@ -16,8 +16,27 @@ export function getConnectionApiKey(env: PaddleEnv): string {
   return env === "sandbox" ? getEnv("PADDLE_SANDBOX_API_KEY") : getEnv("PADDLE_LIVE_API_KEY");
 }
 
+/**
+ * On Lovable Cloud, Paddle calls go through Lovable's connector gateway (it adds
+ * LOVABLE_API_KEY). Hosted anywhere else there is no Lovable key, so we call
+ * Paddle directly; PADDLE_*_API_KEY must then be real Paddle API keys.
+ */
+function viaLovableGateway(): boolean {
+  return !!process.env.LOVABLE_API_KEY;
+}
+
+const DIRECT_BASE_URL: Record<PaddleEnv, string> = {
+  sandbox: "https://sandbox-api.paddle.com",
+  live: "https://api.paddle.com",
+};
+
 export function getPaddleClient(env: PaddleEnv): Paddle {
   const connectionApiKey = getConnectionApiKey(env);
+  if (!viaLovableGateway()) {
+    return new Paddle(connectionApiKey, {
+      environment: env === "sandbox" ? Environment.sandbox : Environment.production,
+    });
+  }
   const lovableApiKey = getEnv("LOVABLE_API_KEY");
   return new Paddle(connectionApiKey, {
     environment: GATEWAY_BASE_URL as unknown as Environment,
@@ -34,6 +53,16 @@ export async function gatewayFetch(
   init?: RequestInit,
 ): Promise<Response> {
   const connectionApiKey = getConnectionApiKey(env);
+  if (!viaLovableGateway()) {
+    return fetch(`${DIRECT_BASE_URL[env]}${path}`, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${connectionApiKey}`,
+        ...init?.headers,
+      },
+    });
+  }
   const lovableApiKey = getEnv("LOVABLE_API_KEY");
   return fetch(`${GATEWAY_BASE_URL}${path}`, {
     ...init,

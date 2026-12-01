@@ -3,6 +3,7 @@ import { createMiddleware } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from './types'
+import { DB_SCHEMA, IN_HUB } from './schema'
 
 
 
@@ -81,6 +82,7 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
             Authorization: `Bearer ${token}`,
           },
         },
+        db: { schema: DB_SCHEMA },
         auth: {
           storage: undefined,
           persistSession: false,
@@ -98,6 +100,11 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
       throw new Error('Unauthorized: No user ID found in token');
     }
 
+    // In the OGSTREAMZ HUB accounts are shared by several apps, so Why?'s own
+    // rows (profile, stats, settings) are made the first time an account uses
+    // Why?, not at sign-up. Once per account per server instance.
+    if (IN_HUB) await ensureWhyMember(data.claims.sub);
+
     return next({
       context: {
         supabase,
@@ -107,3 +114,18 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
     });
   },
 );
+
+const ensuredMembers = new Set<string>();
+
+async function ensureWhyMember(userId: string) {
+  if (ensuredMembers.has(userId)) return;
+  try {
+    const { supabaseAdmin } = await import('./client.server');
+    const { error } = await supabaseAdmin.rpc('ensure_member' as never, { _uid: userId } as never);
+    if (error) throw error;
+    ensuredMembers.add(userId);
+  } catch (e) {
+    // Never block the request; it is tried again on the next one.
+    console.error('[why] ensure_member failed', e instanceof Error ? e.message : e);
+  }
+}
