@@ -43,7 +43,7 @@ export function FeedbackToggles({ className = "" }: { className?: string }) {
         aria-pressed={sound}
         aria-label={sound ? "Mute sound effects" : "Enable sound effects"}
         title={sound ? "Mute sounds" : "Enable sounds"}
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-white/80 transition hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+        className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-white/80 transition hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
       >
         {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
       </button>
@@ -59,7 +59,7 @@ export function FeedbackToggles({ className = "" }: { className?: string }) {
           aria-pressed={haptics}
           aria-label={haptics ? "Disable vibration" : "Enable vibration"}
           title={haptics ? "Disable vibration" : "Enable vibration"}
-          className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] transition hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
+          className={`inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] transition hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
             haptics ? "text-white/90" : "text-white/40"
           }`}
         >

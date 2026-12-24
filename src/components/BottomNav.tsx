@@ -137,7 +137,7 @@ export function BottomNav() {
         </div>
         <Link
           to="/settings"
-          className="mx-2 flex min-h-11 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-[var(--muted-foreground)] hover:bg-white/5 hover:text-white short:flex-row short:justify-center short:py-1 xl:mx-3 xl:flex-row xl:gap-3 xl:px-4"
+          className="mx-2 flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-[var(--muted-foreground)] hover:bg-white/5 hover:text-white short:flex-row short:justify-center short:py-1 xl:mx-3 xl:flex-row xl:gap-3 xl:px-4"
         >
           <Settings className="h-5 w-5 shrink-0" strokeWidth={2.2} />
           <span className="text-[11px] font-bold short:sr-only xl:text-[15px]">Settings</span>

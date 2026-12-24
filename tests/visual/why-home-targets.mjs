@@ -45,6 +45,8 @@ try {
     const input = page.getByRole("textbox", { name: "Type your own why question" });
     await shuffle.waitFor({ timeout: 120_000 });
     await suggestion.waitFor();
+    // Preserve a diagnostic view even if a measured target fails.
+    await page.screenshot({ path: output + "/" + width + "x" + height + "-before-checks.png", fullPage: true, animations: "disabled" });
     const measures = {};
     async function check(label, locator, required = true) {
       if (!(await locator.count()) || !(await locator.first().isVisible())) {

@@ -290,7 +290,7 @@ export function DailyChallenge({ onCompleted, userId = null, doneToday, recordWi
                 onClick={() => setCollapsed((v) => !v)}
                 aria-expanded={!collapsed}
                 aria-controls="daily-challenge-body"
-                className="min-h-11 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                className="min-h-[44px] rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 {collapsed ? "Show" : "Hide"}
               </button>
