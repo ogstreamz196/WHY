@@ -1833,7 +1833,7 @@ function QuestionPicker({
 }) {
   const seen = new Set(seenIds);
   return (
-    <div className="relative">
+    <div className="relative [&_button]:scroll-mb-[112px] [&_input]:scroll-mb-[112px] wide:[&_button]:scroll-mb-4 wide:[&_input]:scroll-mb-4">
       <h1 className="animate-fade-up font-fun font-bold leading-[1.1] tracking-tight text-white text-[clamp(1.7rem,5.5vw,2.8rem)] [text-wrap:balance]">
         What do you want to find out?
       </h1>

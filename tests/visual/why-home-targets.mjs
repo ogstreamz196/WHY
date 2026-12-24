@@ -98,6 +98,17 @@ try {
       shadow: getComputedStyle(el).boxShadow,
     }));
     assert(focus.focus && (focus.outline !== "none" || focus.shadow !== "none"));
+    // A visible focus ring is not enough if fixed navigation covers the control.
+    const focusGeometry = await suggestion.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const bottomNav = Array.from(document.querySelectorAll('nav[aria-label="Primary"]'))
+        .map((nav) => ({ rect: nav.getBoundingClientRect(), style: getComputedStyle(nav) }))
+        .find((nav) => nav.style.position === "fixed" && nav.rect.width > innerWidth / 2 &&
+          nav.rect.height > 0 && Math.abs(nav.rect.bottom - innerHeight) <= 2);
+      return { top: rect.top, bottom: rect.bottom, safeBottom: bottomNav?.rect.top ?? innerHeight };
+    });
+    assert(focusGeometry.top >= 0 && focusGeometry.bottom <= focusGeometry.safeBottom - 2,
+      "Focused suggestion clipped or covered by navigation: " + JSON.stringify(focusGeometry));
     await page.screenshot({ path: stem + "-keyboard.png", animations: "disabled" });
     await page.keyboard.press("Enter");
     assert.equal(await input.inputValue(), "Why is the ocean salty?");
@@ -122,7 +133,7 @@ try {
       !(blocked.length > 0 && /^Failed to load resource: net::ERR_FAILED$/.test(error))
     );
     assert.deepEqual(unexpectedConsole, [], "Unexpected console errors");
-    summary.push({ width, height, overflow, measures, focus, blockedOrigins: [...new Set(blocked)], errors });
+    summary.push({ width, height, overflow, measures, focus, focusGeometry, blockedOrigins: [...new Set(blocked)], errors });
     console.log("WHY HOME VERIFIED", JSON.stringify(summary.at(-1)));
     await ctx.close();
   }
