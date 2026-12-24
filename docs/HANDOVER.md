@@ -39,3 +39,7 @@ The hub schema was copied on 21 November, before the fair-play update. It is mis
 - Vitest prints "The animation was canceled" errors from framer-motion in a few test files. The tests still pass; this noise was already there.
 - The dev server and the build regenerate `src/routeTree.gen.ts` with lines in a different order. Discard that change (`git checkout src/routeTree.gen.ts`) unless you added a route.
 - A few files have older `no-explicit-any` lint errors (`backup.server.ts`, `plus.server.ts`, the Paddle webhook).
+
+## In progress (24 December 2026)
+
+- Visual/UX: home question control touch targets, visible focus and category arrow visibility. Branch `design/why-home-touch-accessibility`; reserved `src/components/WhyHome.tsx`, `src/components/FeedbackToggles.tsx`, `src/components/BottomNav.tsx` and this handover. No learning/gameplay, AI, rewards, auth, billing, backend, native or deployment changes. Remove this entry after checked merge.
