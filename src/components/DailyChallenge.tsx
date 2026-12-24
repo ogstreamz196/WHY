@@ -261,11 +261,11 @@ export function DailyChallenge({ onCompleted, userId = null, doneToday, recordWi
         style={{ background: gradient }}
       />
       <article className="glass-strong overflow-hidden rounded-3xl border border-white/10 p-4">
-        <header className="flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-2">
+        <header className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex min-w-0 flex-1 items-center gap-2">
             <span
               aria-hidden
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-base shadow"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-base shadow"
               style={{ background: gradient }}
             >
               <Calendar className="h-4 w-4 text-white" />
@@ -282,7 +282,7 @@ export function DailyChallenge({ onCompleted, userId = null, doneToday, recordWi
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <FeedbackToggles />
             {done && (
               <button
@@ -290,7 +290,7 @@ export function DailyChallenge({ onCompleted, userId = null, doneToday, recordWi
                 onClick={() => setCollapsed((v) => !v)}
                 aria-expanded={!collapsed}
                 aria-controls="daily-challenge-body"
-                className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                className="min-h-[44px] rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 {collapsed ? "Show" : "Hide"}
               </button>

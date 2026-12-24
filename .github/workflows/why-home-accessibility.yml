@@ -1,0 +1,88 @@
+name: WHY home accessibility
+
+on:
+  pull_request:
+    paths:
+      - "src/components/WhyHome.tsx"
+      - "src/components/FeedbackToggles.tsx"
+      - "src/components/DailyChallenge.tsx"
+      - "src/components/BottomNav.tsx"
+      - "tests/visual/why-home-targets.mjs"
+      - "tests/visual/why-mock-backend.py"
+      - ".github/workflows/why-home-accessibility.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SUPABASE_URL: http://127.0.0.1:19876
+      VITE_SUPABASE_URL: http://127.0.0.1:19876
+      SUPABASE_PUBLISHABLE_KEY: local-synthetic
+      VITE_SUPABASE_PUBLISHABLE_KEY: local-synthetic
+      SUPABASE_SERVICE_ROLE_KEY: local-synthetic
+      LOVABLE_API_KEY: ""
+      GROQ_API_KEY: ""
+      OPENROUTER_API_KEY: ""
+      POLLINATIONS_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # Main's npm lock is currently out of sync. Follow the documented install;
+      # do not rewrite or commit either lockfile from this visual workflow.
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npx tsc --noEmit -p .
+      - run: npm run build
+      - run: npx vitest run
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SUPABASE_URL: http://127.0.0.1:19876
+      VITE_SUPABASE_URL: http://127.0.0.1:19876
+      SUPABASE_PUBLISHABLE_KEY: local-synthetic
+      VITE_SUPABASE_PUBLISHABLE_KEY: local-synthetic
+      SUPABASE_SERVICE_ROLE_KEY: local-synthetic
+      LOVABLE_API_KEY: ""
+      GROQ_API_KEY: ""
+      OPENROUTER_API_KEY: ""
+      POLLINATIONS_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Verify synthetic home at three responsive sizes
+        run: |
+          set -euo pipefail
+          mkdir -p why-home-accessibility-results
+          python3 tests/visual/why-mock-backend.py > why-home-accessibility-results/mock.log 2>&1 &
+          mock=$!
+          npm run dev -- --host 127.0.0.1 --port 19875 > why-home-accessibility-results/dev.log 2>&1 &
+          site=$!
+          trap 'kill "$mock" "$site" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:19875/ >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:19875/ >/dev/null
+          node tests/visual/why-home-targets.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: why-home-accessibility
+          path: why-home-accessibility-results/
+          if-no-files-found: error
