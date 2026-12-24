@@ -4,10 +4,10 @@ from urllib.parse import urlparse, parse_qs
 import json
 
 FACTS = [
-    {"id": "00000000-0000-0000-0000-000000000001", "question": "why is the sky blue", "answer": "Sunlight scatters through air molecules. Blue light scatters more than most visible colours.", "category": "science", "fun_fact": "Sunsets look red for the same reason.", "code": "WHY-AAA001"},
-    {"id": "00000000-0000-0000-0000-000000000002", "question": "why do plants need light", "answer": "Plants use light to make their own food from water and carbon dioxide.", "category": "nature", "fun_fact": "Leaves are like tiny solar panels.", "code": "WHY-AAA002"},
-    {"id": "00000000-0000-0000-0000-000000000003", "question": "why does the Moon change shape", "answer": "The Sun lights different sides of the Moon as it moves around Earth.", "category": "space", "fun_fact": "A lunar cycle is about 29.5 days.", "code": "WHY-AAA003"},
-    {"id": "00000000-0000-0000-0000-000000000004", "question": "why do birds have wings", "answer": "Wings let many birds move through the air by creating lift.", "category": "animals", "fun_fact": "Some birds cannot fly.", "code": "WHY-AAA004"},
+    {"id": "00000000-0000-4000-8000-000000000001", "question": "why is the sky blue", "answer": "Sunlight scatters through air molecules. Blue light scatters more than most visible colours.", "category": "science", "fun_fact": "Sunsets look red for the same reason.", "code": "WHY-AAA001"},
+    {"id": "00000000-0000-4000-8000-000000000002", "question": "why do plants need light", "answer": "Plants use light to make their own food from water and carbon dioxide.", "category": "nature", "fun_fact": "Leaves are like tiny solar panels.", "code": "WHY-AAA002"},
+    {"id": "00000000-0000-4000-8000-000000000003", "question": "why does the Moon change shape", "answer": "The Sun lights different sides of the Moon as it moves around Earth.", "category": "space", "fun_fact": "A lunar cycle is about 29.5 days.", "code": "WHY-AAA003"},
+    {"id": "00000000-0000-4000-8000-000000000004", "question": "why do birds have wings", "answer": "Wings let many birds move through the air by creating lift.", "category": "animals", "fun_fact": "Some birds cannot fly.", "code": "WHY-AAA004"},
 ]
 
 class FixtureHandler(BaseHTTPRequestHandler):

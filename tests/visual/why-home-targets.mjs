@@ -105,11 +105,16 @@ try {
     // Never submit the Ask form, sign up or contact an external AI provider.
     await input.fill("");
     await shuffle.waitFor();
+    const choices = page.getByRole("list", { name: "Questions to choose from" });
+    const previous = await choices.locator("h2").allTextContents();
     await shuffle.focus();
     await page.keyboard.press("Enter");
+    await page.waitForFunction((oldQuestions) => {
+      const next = Array.from(document.querySelectorAll('[aria-label="Questions to choose from"] h2'))
+        .map((node) => node.textContent);
+      return next.length === 3 && next.some((question) => !oldQuestions.includes(question));
+    }, previous);
     await shuffle.waitFor();
-    const choices = page.getByRole("list", { name: "Questions to choose from" });
-    await choices.waitFor();
     assert.equal(await choices.locator("button").count(), 3);
 
     assert.deepEqual(errors, [], "Uncaught page errors");
