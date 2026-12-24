@@ -42,4 +42,4 @@ The hub schema was copied on 21 November, before the fair-play update. It is mis
 
 ## In progress (24 December 2026)
 
-- Visual/UX: home question control touch targets, visible focus and category arrow visibility. Branch `design/why-home-touch-accessibility`; reserved `src/components/WhyHome.tsx`, `src/components/FeedbackToggles.tsx`, `src/components/BottomNav.tsx`, `src/components/DailyChallenge.tsx` and this handover. No learning/gameplay, AI, rewards, auth, billing, backend, native or deployment changes. Remove this entry after checked merge.
+- Visual/UX: home question control touch targets, visible focus and category arrow visibility. Branch `design/why-home-touch-accessibility`; reserved `src/components/WhyHome.tsx`, `src/components/FeedbackToggles.tsx`, `src/components/BottomNav.tsx`, `src/components/DailyChallenge.tsx` `tests/visual/why-home-targets.mjs`, `tests/visual/why-mock-backend.py`, `.github/workflows/why-home-accessibility.yml` and this handover. Verification-only public hosted job, no secrets. No learning/gameplay, AI, rewards, auth, billing, backend, native or deployment changes. Remove this entry after checked merge.
