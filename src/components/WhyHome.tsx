@@ -1894,7 +1894,7 @@ function QuestionPicker({
             <button
               type="button"
               onClick={onShuffle}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/20 active:scale-95"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/20 active:scale-95"
             >
               <Shuffle aria-hidden className="h-4 w-4" /> Shuffle for 3 new questions
             </button>
@@ -1906,7 +1906,7 @@ function QuestionPicker({
           <button
             type="button"
             onClick={onRetry}
-            className="mx-auto inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-2 text-white transition hover:bg-white/20"
+            className="mx-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-5 py-2 text-white transition hover:bg-white/20"
           >
             Try again
           </button>
@@ -1945,12 +1945,12 @@ function QuestionPicker({
             placeholder="Why do cats purr?"
             maxLength={200}
             disabled={asking}
-            className="min-w-0 flex-1 bg-transparent px-2 py-2 text-base text-white placeholder-white/40 outline-none"
+            className="min-h-11 min-w-0 flex-1 bg-transparent px-2 py-2 text-base text-white placeholder-white/40 outline-none"
           />
           <button
             type="submit"
             disabled={asking || askDraft.trim().length < 3}
-            className="rounded-xl px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+            className="min-h-11 shrink-0 rounded-xl px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
             style={{ background: "var(--gradient-primary)" }}
           >
             {asking ? "Thinking…" : "Ask"}
@@ -1968,7 +1968,7 @@ function QuestionPicker({
                 key={q}
                 type="button"
                 onClick={() => onAskDraft(q)}
-                className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-white/85 transition hover:bg-white/20 active:scale-95"
+                className="inline-flex min-h-11 items-center rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-white/85 transition hover:bg-white/20 active:scale-95"
               >
                 {q}
               </button>
@@ -1987,7 +1987,7 @@ function QuestionPicker({
                 <button
                   type="button"
                   onClick={() => onPick(f)}
-                  className="flex w-full items-center gap-2 rounded-2xl bg-white/10 px-3 py-2 text-left text-sm font-bold text-white transition hover:bg-white/20"
+                  className="flex min-h-11 w-full items-center gap-2 rounded-2xl bg-white/10 px-3 py-2 text-left text-sm font-bold text-white transition hover:bg-white/20"
                 >
                   <span aria-hidden>{emojiFor(f.category)}</span>
                   <span className="min-w-0 flex-1">{asWhyQuestion(f.question)}</span>
@@ -2070,7 +2070,7 @@ function GuestProgressCard({
       <button
         type="button"
         onClick={onSignUp}
-        className="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-black text-violet-700 shadow-md transition active:scale-95"
+        className="min-h-11 shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-black text-violet-700 shadow-md transition active:scale-95"
       >
         Sign up
       </button>
@@ -2348,8 +2348,8 @@ function CategoryScroller({
         type="button"
         aria-label="Scroll categories left"
         onClick={() => scrollBy(-1)}
-        className={`absolute left-0 top-[1.5rem] hidden -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-background/80 p-2 text-white shadow-lg backdrop-blur transition hover:scale-110 hover:bg-primary hover:text-primary-foreground sm:flex ${
-          canLeft ? "opacity-100" : "pointer-events-none opacity-0"
+        className={`absolute left-0 top-[1.5rem] hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-background/80 p-2 text-white shadow-lg backdrop-blur transition hover:scale-110 hover:bg-primary hover:text-primary-foreground sm:flex ${
+          canLeft ? "opacity-100" : "invisible pointer-events-none opacity-0"
         }`}
       >
         <ChevronLeft className="h-5 w-5" />
@@ -2358,8 +2358,8 @@ function CategoryScroller({
         type="button"
         aria-label="Scroll categories right"
         onClick={() => scrollBy(1)}
-        className={`absolute right-0 top-[1.5rem] hidden -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-background/80 p-2 text-white shadow-lg backdrop-blur transition hover:scale-110 hover:bg-primary hover:text-primary-foreground sm:flex ${
-          canRight ? "opacity-100 animate-pulse" : "pointer-events-none opacity-0"
+        className={`absolute right-0 top-[1.5rem] hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-background/80 p-2 text-white shadow-lg backdrop-blur transition hover:scale-110 hover:bg-primary hover:text-primary-foreground sm:flex ${
+          canRight ? "opacity-100 animate-pulse" : "invisible pointer-events-none opacity-0"
         }`}
       >
         <ChevronRight className="h-5 w-5" />
